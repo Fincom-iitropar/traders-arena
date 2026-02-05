@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Dashboard</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+      body {
+        background-color: #1a1a1a;
+      }
+      .neumorph {
+        background: #1a1a1a;
+        box-shadow: 8px 8px 16px #0d0d0d,
+                   -8px -8px 16px #272727;
+        border-radius: 15px;
+      }
+      .neumorph-inset {
+        background: #1a1a1a;
+        box-shadow: inset 4px 4px 8px #0d0d0d,
+                   inset -4px -4px 8px #272727;
+        border-radius: 10px;
+      }
+      .neumorph-button {
+        background: #1a1a1a;
+        box-shadow: 4px 4px 8px #0d0d0d,
+                   -4px -4px 8px #272727;
+        border-radius: 8px;
+        transition: all 0.3s ease;
+      }
+      .neumorph-button:hover {
+        box-shadow: 2px 2px 4px #0d0d0d,
+                   -2px -2px 4px #272727;
+      }
+      .neumorph-button:active {
+        box-shadow: inset 2px 2px 4px #0d0d0d,
+                   inset -2px -2px 4px #272727;
+      }
+      .dropdown-content {
+        display: none;
+        position: absolute;
+        right: 0;
+        background: #1a1a1a;
+        min-width: 160px;
+        box-shadow: 8px 8px 16px #0d0d0d,
+                   -8px -8px 16px #272727;
+        z-index: 1;
+        border-radius: 10px;
+        padding: 8px 0;
+      }
+      .dropdown:hover .dropdown-content {
+        display: block;
+      }
+      .table-container {
+        background: #1a1a1a;
+        box-shadow: inset 4px 4px 8px #0d0d0d,
+                   inset -4px -4px 8px #272727;
+        border-radius: 10px;
+        padding: 1rem;
+      }
+      .table-header {
+        background: #1a1a1a;
+        box-shadow: 2px 2px 4px #0d0d0d;
+      }
+      .table-cell {
+        border-color: #272727;
+      }
+    </style>
+  </head>
+  <body class="min-h-screen py-8 px-4">
+    <!--Centralised Dashboard to view all the competitions added, 
+    - Delete Feature present
+    - Using Jinja to load competition using loop
+    -->
+    <h1 class="text-4xl text-gray-300 text-center mb-8 font-light">Competition Dashboard</h1>
+    <div class="flex justify-center items-center mb-8 gap-4">
+      <a href="{{ url_for('stock_admin') }}" class="neumorph-button px-6 py-2.5 text-gray-300 font-medium text-sm">Create New Competition</a>
+    </div>
+    {% for competition in competitions %}
+    <div class="mx-auto w-3/4 neumorph p-6 mb-8">
+      <div class="flex justify-between items-center mb-4">
+        <h3 class="text-gray-300 text-lg font-light">
+          {{ competition.competitionName }}
+        </h3>
+        <h3 class="text-gray-400 font-light text-sm">
+          {{ competition.timeOfCreation }}
+        </h3>
+        <div class="flex items-center gap-3">
+          <div class="dropdown relative">
+            <button class="neumorph-button px-4 py-1.5 text-gray-300 text-sm">
+              Manage
+            </button>
+            <div class="dropdown-content">
+              <a href="{{ url_for('stockNews', competition_id=competition._id) }}" target="_blank" class="block px-4 py-2 text-gray-300 hover:text-white transition-colors">News</a>
+              <a href="{{ url_for('results', competition_id=competition._id) }}" target="_blank" class="block px-4 py-2 text-gray-300 hover:text-white transition-colors">Results</a>
+              <a href="{{ url_for('add_team', competition_id=competition._id) }}" target="_blank" class="block px-4 py-2 text-gray-300 hover:text-white transition-colors">Teams</a>
+              <a href="{{ url_for('transactions', competition_id=competition._id) }}" target="_blank" class="block px-4 py-2 text-gray-300 hover:text-white transition-colors">Trading Page</a>
+              <a href="{{ url_for('showNews', competition_id=competition._id) }}" target="_blank" class="block px-4 py-2 text-gray-300 hover:text-white transition-colors">Stock Pricing</a>
+            </div>
+          </div>
+          <form action="/delete-competition" method="post">
+            <input
+              type="hidden"
+              name="keyToDelete"
+              value="{{ competition._id }}"
+            />
+            <button
+              type="submit"
+              class="neumorph-button px-4 py-1.5 text-red-400 text-sm hover:text-red-300"
+            >
+              Delete
+            </button>
+          </form>
+        </div>
+      </div>
+      <div class="text-gray-400 mb-4">
+        <p class="mb-2">Number of Rounds: {{ competition.numberOfRounds }}</p>
+        <p class="mb-4">Wallet Size: {{ competition.walletSize }}</p>
+      </div>
+      <div class="table-container">
+        <table class="w-full">
+          <thead>
+            <tr>
+              <th class="px-4 py-2 text-gray-300 table-header">Stock</th>
+              <th class="px-4 py-2 text-gray-300 table-header">
+                Initial Price
+              </th>
+              {% for i in range(competition.numberOfRounds) %}
+              <th class="px-4 py-2 text-gray-300 table-header">
+                Round {{ i +1 }}
+              </th>
+              {% endfor %}
+            </tr>
+          </thead>
+          <tbody>
+            {% for stock in competition.stocks %}
+            <tr>
+              <td class="px-4 py-2 text-gray-300 table-cell text-center">
+                {{ stock.name }}
+              </td>
+              <td class="px-4 py-2 text-gray-300 table-cell text-center">
+                {{ stock.initial_price }}
+              </td>
+              {% for round in stock.rounds %}
+              <td class="px-4 py-2 text-gray-300 table-cell text-center">
+                {{ round.price }}
+              </td>
+              {% endfor %}
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+    {% endfor %}
+  </body>
+</html>

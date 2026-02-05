@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Stock Transactions</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body {
+            background-color: #1a1a1a;
+            color: #DCDCDC;
+            font-family: Arial, sans-serif;
+        }
+
+        .neumorph {
+            background: #1a1a1a;
+            box-shadow: 8px 8px 16px #0d0d0d,
+                       -8px -8px 16px #272727;
+            border-radius: 15px;
+        }
+
+        .neumorph-inset {
+            background: #1a1a1a;
+            box-shadow: inset 4px 4px 8px #0d0d0d,
+                       inset -4px -4px 8px #272727;
+            border-radius: 10px;
+        }
+
+        .neumorph-button {
+            background: #1a1a1a;
+            box-shadow: 4px 4px 8px #0d0d0d,
+                       -4px -4px 8px #272727;
+            border-radius: 8px;
+            transition: all 0.3s ease;
+            color: #DCDCDC;
+        }
+
+        .neumorph-button:hover {
+            box-shadow: 2px 2px 4px #0d0d0d,
+                       -2px -2px 4px #272727;
+        }
+
+        .neumorph-button:active {
+            box-shadow: inset 2px 2px 4px #0d0d0d,
+                       inset -2px -2px 4px #272727;
+        }
+
+        .table-container {
+            background: #1a1a1a;
+            box-shadow: inset 4px 4px 8px #0d0d0d,
+                       inset -4px -4px 8px #272727;
+            border-radius: 10px;
+            padding: 1rem;
+        }
+
+        .table-header {
+            background: #1a1a1a;
+            box-shadow: 2px 2px 4px #0d0d0d;
+        }
+
+        .table-cell {
+            border-color: #272727;
+        }
+
+        input, select {
+            background: #1a1a1a !important;
+            box-shadow: inset 4px 4px 8px #0d0d0d,
+                       inset -4px -4px 8px #272727;
+            border: none !important;
+            color: #DCDCDC !important;
+            border-radius: 8px;
+            transition: all 0.3s ease;
+        }
+
+        input:focus, select:focus {
+            outline: none;
+            box-shadow: inset 2px 2px 4px #0d0d0d,
+                       inset -2px -2px 4px #272727;
+        }
+
+        .submitbtn {
+            background: #1a1a1a;
+            color: #0ec927;
+            box-shadow: 4px 4px 8px #0d0d0d,
+                       -4px -4px 8px #272727;
+            border-radius: 8px;
+            transition: all 0.3s ease;
+        }
+
+        .submitbtn:hover {
+            color: #0a9c1d;
+            box-shadow: 2px 2px 4px #0d0d0d,
+                       -2px -2px 4px #272727;
+        }
+
+        #nextRoundButton {
+            position: absolute;
+            top: 5%;
+            right: 3%;
+            padding: 0.75rem 1.5rem;
+            background: #1a1a1a;
+            color: #3b82f6;
+            box-shadow: 4px 4px 8px #0d0d0d,
+                       -4px -4px 8px #272727;
+            border-radius: 8px;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        #nextRoundButton:hover {
+            color: #2563eb;
+            box-shadow: 2px 2px 4px #0d0d0d,
+                       -2px -2px 4px #272727;
+        }
+    </style>
+</head>
+<body class="min-h-screen py-8 px-4 relative" onload="checkFlashMessages()">
+    <div class="max-w-4xl mx-auto">
+        <h1 class="text-4xl text-gray-300 text-center mb-8 font-light">
+            Stock Transactions - Round {{currentRound}} {% if numberOfRounds %}of {{numberOfRounds}}{% endif %}
+            {% if currentRound == numberOfRounds %}
+                <span class="text-yellow-400 block text-lg mt-2">🏁 FINAL ROUND 🏁</span>
+            {% endif %}
+        </h1>
+        
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="fixed top-5 left-1/2 transform -translate-x-1/2 p-4 rounded-lg {% if category == 'success' %}bg-green-800/30 text-green-300{% else %}bg-red-800/30 text-red-300{% endif %} shadow-lg z-50" id="flash-message">
+                        {{ message }}
+                    </div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+    
+        {% if error %}
+            <div class="bg-red-800/30 text-red-300 p-4 mb-6 rounded-lg">
+                Error: {{ error }}
+            </div>
+        {% endif %}
+        
+        <div class="neumorph p-8 mb-8">
+            <form action="/tradingPage/{{ ID }}" method="post" onsubmit="return validateForm()" class="space-y-6">
+                <div>
+                    <label for="buyer_team" class="block text-gray-300 font-light mb-2">Buyer Team</label>
+                    <select id="buyer_team" name="buyer_team" class="w-full px-4 py-2" required>
+                        <option value="" disabled selected>Select a team</option>
+                        {% for team in teams %}
+                            <option value="{{team.teamName}}" data-balance="{{team.wallet}}">{{team.teamName}}</option>
+                        {% endfor %}
+                    </select>
+                    <h6 id="current_balance1" class="text-gray-400 mt-2">Current Balance: Rs 0</h6>
+                </div>
+
+                <div>
+                    <label for="seller_team" class="block text-gray-300 font-light mb-2">Seller Team</label>
+                    <select id="seller_team" name="seller_team" class="w-full px-4 py-2" required>
+                        <option value="" disabled selected>Select a team</option>
+                        {% for team in teams %}
+                            <option value="{{team.teamName}}" data-balance="{{team.wallet}}">{{team.teamName}}</option>
+                        {% endfor %}
+                    </select>
+                    <h6 id="current_balance2" class="text-gray-400 mt-2">Current Balance: Rs 0</h6>
+                </div>
+
+                <div>
+                    <label for="stock" class="block text-gray-300 font-light mb-2">Stock</label>
+                    <select id="stock" name="stock" class="w-full px-4 py-2" required>
+                        <option value="" disabled selected>Select a stock</option>
+                        {% for stock in latest_stocks %}
+                            <option value="{{stock.name}}">{{stock.name}}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div>
+                    <label for="quantity" class="block text-gray-300 font-light mb-2">Quantity</label>
+                    <input type="number" id="quantity" name="quantity" class="w-full px-4 py-2" required>
+                </div>
+
+                <div>
+                    <label for="price" class="block text-gray-300 font-light mb-2">Price (per stock)</label>
+                    <input type="number" id="price" name="price" class="w-full px-4 py-2" required>
+                </div>
+
+                <button type="submit" class="submitbtn w-full py-2 font-medium">
+                    Submit Transaction
+                </button>
+            </form>
+        </div>
+
+        <div class="neumorph p-8">
+            <h2 class="text-2xl text-gray-300 mb-6 font-light">Stock Transactions History</h2>
+            <div class="table-container">
+                <table class="w-full">
+                    <thead>
+                        <tr>
+                            <th class="px-4 py-2 text-gray-300 table-header">Round Number</th>
+                            <th class="px-4 py-2 text-gray-300 table-header">Buyer</th>
+                            <th class="px-4 py-2 text-gray-300 table-header">Seller</th>
+                            <th class="px-4 py-2 text-gray-300 table-header">Stock</th>
+                            <th class="px-4 py-2 text-gray-300 table-header">Quantity</th>
+                            <th class="px-4 py-2 text-gray-300 table-header">Price</th>
+                            <th class="px-4 py-2 text-gray-300 table-header">Time of Transaction</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for transaction in transactions %}
+                        <tr>
+                            <td class="px-4 py-2 text-gray-300 table-cell text-center">Round {{ transaction.roundOfTransaction }}</td>
+                            <td class="px-4 py-2 text-gray-300 table-cell text-center">{{ transaction.buyer_team }}</td>
+                            <td class="px-4 py-2 text-gray-300 table-cell text-center">{{ transaction.seller_team }}</td>
+                            <td class="px-4 py-2 text-gray-300 table-cell text-center">{{ transaction.stock }}</td>
+                            <td class="px-4 py-2 text-gray-300 table-cell text-center">{{ transaction.quantity }}</td>
+                            <td class="px-4 py-2 text-gray-300 table-cell text-center">{{ transaction.price }}</td>
+                            <td class="px-4 py-2 text-gray-300 table-cell text-center">{{ transaction.timeOfTransaction }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    {% if user == 'admin' %}
+    <div class="fixed top-5 right-5 flex space-x-4">
+        {% if currentRound <= numberOfRounds %}
+        <button id="nextRoundButton" class="neumorph-button px-6 py-3 font-medium text-blue-400">
+            {% if currentRound == numberOfRounds %}
+                Finish Competition
+            {% else %}
+                Next Round
+            {% endif %}
+        </button>
+        {% else %}
+        <button id="resultsButton" class="neumorph-button px-6 py-3 font-medium text-green-400">
+            Go to Results
+        </button>
+        {% endif %}
+</edits>
+    </div>
+    <script>
+        document.addEventListener("DOMContentLoaded", function() {
+            const nextRoundButton = document.getElementById("nextRoundButton");
+            const resultsButton = document.getElementById("resultsButton");
+            
+            console.log("Page loaded - Current Round: {{ currentRound }}, Total Rounds: {{ numberOfRounds }}");
+            console.log("Next Round Button found:", nextRoundButton);
+            console.log("Results Button found:", resultsButton);
+            
+            if (nextRoundButton) {
+                console.log("Adding event listener to next round button");
+                nextRoundButton.addEventListener("click", function(event) {
+                    event.preventDefault();
+                    console.log("Next round button clicked!");
+                    
+                    // Disable button to prevent double-clicks
+                    nextRoundButton.disabled = true;
+                    nextRoundButton.innerText = "Processing...";
+                    
+                    // Create a form and submit it directly instead of using fetch
+                    const form = document.createElement('form');
+                    form.method = 'POST';
+                    
+                    // Check if this is final round (completion) or regular next round
+                    const currentRound = {{ currentRound }};
+                    const totalRounds = {{ numberOfRounds }};
+                    
+                    if (currentRound === totalRounds) {
+                        // Final round - use completion endpoint
+                        form.action = '/completeCompetition';
+                        console.log("Submitting form to /completeCompetition");
+                    } else {
+                        // Regular round - use next round endpoint
+                        form.action = '/updateNext';
+                        console.log("Submitting form to /updateNext");
+                    }
+                    
+                    // Add the competition_id as a hidden field
+                    const hiddenField = document.createElement('input');
+                    hiddenField.type = 'hidden';
+                    hiddenField.name = 'competition_id';
+                    hiddenField.value = "{{ ID }}";
+                    form.appendChild(hiddenField);
+                    
+                    console.log("Competition ID:", "{{ ID }}");
+                    
+                    // Add form to the document and submit it
+                    document.body.appendChild(form);
+                    form.submit();
+                });
+            } else {
+                console.log("Next round button not found!");
+            }
+            
+            if (resultsButton) {
+                resultsButton.addEventListener("click", function() {
+                    console.log("Results button clicked!");
+                    window.location.href = `/results/{{ ID }}`;
+                });
+            }
+        });
+    </script>
+    {% endif %}
+
+    <script>
+        // Auto-hide flash messages after 5 seconds
+        function checkFlashMessages() {
+            const flashMessage = document.getElementById('flash-message');
+            if (flashMessage) {
+                setTimeout(function() {
+                    flashMessage.style.opacity = '0';
+                    flashMessage.style.transition = 'opacity 1s';
+                    setTimeout(function() {
+                        flashMessage.remove();
+                    }, 1000);
+                }, 5000);
+            }
+        }
+        
+        function validateForm() {
+            const buyerTeam = document.getElementById('buyer_team').value;
+            const sellerTeam = document.getElementById('seller_team').value;
+            if (buyerTeam === sellerTeam) {
+                alert('Buyer team and seller team must be different.');
+                return false;
+            }
+            return true;
+        }
+
+        document.addEventListener("DOMContentLoaded", function() {
+            const buyerTeamSelect = document.getElementById('buyer_team');
+            const sellerTeamSelect = document.getElementById('seller_team');
+            const currentBalance1 = document.getElementById('current_balance1');
+            const currentBalance2 = document.getElementById('current_balance2');
+
+            buyerTeamSelect.addEventListener('change', function() {
+                const selectedOption = this.options[this.selectedIndex];
+                const balance = selectedOption.dataset.balance;
+                currentBalance1.textContent = `Current Balance: Rs ${balance}`;
+            });
+
+            sellerTeamSelect.addEventListener('change', function() {
+                const selectedOption = this.options[this.selectedIndex];
+                const balance = selectedOption.dataset.balance;
+                currentBalance2.textContent = `Current Balance: Rs ${balance}`;
+            });
+        });
+    </script>
+</body>
+</html>

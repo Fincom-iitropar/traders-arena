@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=0.85" />
+  <title>Stock News</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    body {
+      background-color: #1a1a1a;
+      color: #DCDCDC;
+      font-family: Arial, sans-serif;
+    }
+
+    .neumorph {
+      background: #1a1a1a;
+      box-shadow: 8px 8px 16px #0d0d0d,
+                 -8px -8px 16px #272727;
+      border-radius: 15px;
+    }
+
+    .neumorph-inset {
+      background: #1a1a1a;
+      box-shadow: inset 4px 4px 8px #0d0d0d,
+                 inset -4px -4px 8px #272727;
+      border-radius: 10px;
+    }
+
+    .neumorph-button {
+      background: #1a1a1a;
+      box-shadow: 4px 4px 8px #0d0d0d,
+                 -4px -4px 8px #272727;
+      border-radius: 8px;
+      transition: all 0.3s ease;
+      color: #DCDCDC;
+    }
+
+    .neumorph-button:hover {
+      box-shadow: 2px 2px 4px #0d0d0d,
+                 -2px -2px 4px #272727;
+    }
+
+    .neumorph-button:active {
+      box-shadow: inset 2px 2px 4px #0d0d0d,
+                 inset -2px -2px 4px #272727;
+    }
+
+    .top-buttons {
+      display: flex;
+      justify-content: space-between;
+      position: absolute;
+      width: 100%;
+      padding: 1rem;
+      box-sizing: border-box;
+      z-index: 10;
+    }
+
+    .button {
+      display: inline-block;
+      padding: 0.5rem 1rem;
+      font-size: 1rem;
+      font-weight: bold;
+      border-radius: 8px;
+      text-align: center;
+      transition: all 0.3s ease;
+    }
+
+    .left-button {
+      background: #1a1a1a;
+      box-shadow: 4px 4px 8px #0d0d0d,
+                 -4px -4px 8px #272727;
+      color: #0ec927;
+    }
+
+    .right-button {
+      background: #1a1a1a;
+      box-shadow: 4px 4px 8px #0d0d0d,
+                 -4px -4px 8px #272727;
+      color: #3b82f6;
+      margin-left: auto;
+    }
+
+    .left-button:hover {
+      box-shadow: 2px 2px 4px #0d0d0d,
+                 -2px -2px 4px #272727;
+      color: #0a9c1d;
+    }
+
+    .right-button:hover {
+      box-shadow: 2px 2px 4px #0d0d0d,
+                 -2px -2px 4px #272727;
+      color: #2563eb;
+    }
+
+    .error {
+      color: #e53e3e;
+      font-size: 0.875rem;
+    }
+
+    input, select, textarea {
+      background: #1a1a1a !important;
+      box-shadow: inset 4px 4px 8px #0d0d0d,
+                 inset -4px -4px 8px #272727;
+      border: none !important;
+      color: #DCDCDC !important;
+      border-radius: 8px;
+      transition: all 0.3s ease;
+    }
+
+    input:focus, select:focus, textarea:focus {
+      outline: none;
+      box-shadow: inset 2px 2px 4px #0d0d0d,
+                 inset -2px -2px 4px #272727;
+    }
+
+    .filebutton {
+      background: #1a1a1a !important;
+      box-shadow: inset 4px 4px 8px #0d0d0d,
+                 inset -4px -4px 8px #272727;
+      border: none !important;
+      color: #DCDCDC !important;
+      border-radius: 8px;
+      transition: all 0.3s ease;
+    }
+
+    .filebutton:hover {
+      box-shadow: inset 2px 2px 4px #0d0d0d,
+                 inset -2px -2px 4px #272727;
+    }
+
+    .filebutton::file-selector-button {
+      background: #1a1a1a;
+      color: #0ec927;
+      border: none;
+      padding: 0.5rem 1rem;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+
+    .filebutton::file-selector-button:hover {
+      color: #0a9c1d;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="top-buttons">
+    {% if numberOfNews > 0 %}
+      <h1 id="newspage" class="button left-button">
+        <a href="/showNews/{{ ID }}">Check News Page</a>
+      </h1>
+    {% endif %}
+    <a href="{{ url_for('add_team', competition_id = ID) }}" class="button right-button">
+      Proceed to add Teams
+    </a>
+  </div>
+  
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+      {% for category, message in messages %}
+        <div class="fixed top-5 right-5 p-4 rounded-lg {% if category == 'success' %}bg-green-800{% else %}bg-red-800{% endif %} text-white shadow-lg z-50" id="flash-message">
+          {{ message }}
+        </div>
+      {% endfor %}
+    {% endif %}
+  {% endwith %}
+
+  <div class="main">
+    <div class="formpage mt-8 mb-5 px-8">
+      <form id="form" action="/stockNews/{{ ID }}" method="POST" enctype="multipart/form-data" class="p-8">
+        <h2 class="text-2xl text-gray-300 text-center mb-8 font-light">
+          News & Events
+        </h2>
+        <div>
+          <div class="mb-6">
+            <label for="title" class="block text-gray-300 font-light mb-2">Title: <span class="error" id="title-error" style="display:none;">This field is required.</span></label>
+            <input
+              class="w-full px-4 py-2"
+              type="text" id="title" name="title" required />
+          </div>
+
+          <div class="mb-6">
+            <label for="content" class="block text-gray-300 font-light mb-2">Content: <span class="error" id="content-error" style="display:none;">This field is required.</span></label>
+            <textarea
+              class="w-full px-4 py-2"
+              rows="8" cols="30" type="text" id="content" name="content" required></textarea>
+          </div>
+
+          <div class="mb-6">
+            <label for="image" class="block text-gray-300 font-light mb-2">Upload Image: <span class="error" id="image-error" style="display:none;">This field is required.</span></label>
+            <input
+              class="filebutton block w-full text-sm"
+              type="file" name="image" id="image" accept="image/*" required />
+          </div>
+
+          <div class="mb-6">
+            <label for="round" class="block text-gray-300 font-light mb-2">Round No: <span class="error" id="round-error" style="display:none;">This field is required.</span></label>
+            <select
+              class="w-full px-4 py-2"
+              id="round" name="round" required>
+              <option value="" disabled selected>Select a round</option>
+              {% for round in rounds %}
+              <option value="{{ round }}">{{ round }}</option>
+              {% endfor %}
+            </select>
+          </div>
+
+          <button id="addEvent"
+            class="neumorph-button w-full py-2 text-gray-300 font-medium">
+            Add Event
+          </button>
+          <div id="form-feedback" class="mt-3 text-center hidden"></div>
+        </div>
+      </form>
+    </div>
+
+    <div id="Event"></div>
+  </div>
+
+  <script>
+    // Auto-hide flash messages after 5 seconds
+    document.addEventListener('DOMContentLoaded', function() {
+      const flashMessage = document.getElementById('flash-message');
+      if (flashMessage) {
+        setTimeout(function() {
+          flashMessage.style.opacity = '0';
+          flashMessage.style.transition = 'opacity 1s';
+          setTimeout(function() {
+            flashMessage.remove();
+          }, 1000);
+        }, 5000);
+      }
+    });
+    
+    document.getElementById("addEvent").addEventListener("click", function (event) {
+      event.preventDefault();
+
+      let valid = true;
+      
+      // Check if the title is filled
+      const titleInput = document.getElementById("title");
+      const titleError = document.getElementById("title-error");
+      if (!titleInput.value) {
+        titleError.style.display = "block";
+        valid = false;
+      } else {
+        titleError.style.display = "none";
+      }
+
+      // Check if the content is filled
+      const contentInput = document.getElementById("content");
+      const contentError = document.getElementById("content-error");
+      if (!contentInput.value) {
+        contentError.style.display = "block";
+        valid = false;
+      } else {
+        contentError.style.display = "none";
+      }
+
+      // Check if the image input is filled
+      const imageInput = document.getElementById("image");
+      const imageError = document.getElementById("image-error");
+      if (imageInput.files.length === 0) {
+        imageError.style.display = "block";
+        valid = false;
+      } else {
+        imageError.style.display = "none";
+      }
+
+      // Check if the round is selected
+      const roundInput = document.getElementById("round");
+      const roundError = document.getElementById("round-error");
+      if (!roundInput.value) {
+        roundError.style.display = "block";
+        valid = false;
+      } else {
+        roundError.style.display = "none";
+      }
+
+      // Submit the form if all fields are valid
+      if (valid) {
+        const formFeedback = document.getElementById("form-feedback");
+        formFeedback.textContent = "Submitting...";
+        formFeedback.classList.remove("hidden");
+        formFeedback.classList.add("text-blue-400");
+        
+        document.getElementById("form").submit();
+      }
+    });
+
+    // No longer needed as we're using a direct link instead of JavaScript navigation
+  </script>
+</body>
+
+</html>

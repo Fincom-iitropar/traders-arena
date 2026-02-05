@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Add Team</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+      body {
+        background-color: #1a1a1a;
+        color: #DCDCDC;
+        font-family: Arial, sans-serif;
+      }
+      .neumorph {
+        background: #1a1a1a;
+        box-shadow: 8px 8px 16px #0d0d0d, -8px -8px 16px #272727;
+        border-radius: 15px;
+      }
+      .neumorph-inset {
+        background: #1a1a1a;
+        box-shadow: inset 4px 4px 8px #0d0d0d, inset -4px -4px 8px #272727;
+        border-radius: 10px;
+      }
+      .neumorph-button {
+        background: #1a1a1a;
+        box-shadow: 4px 4px 8px #0d0d0d, -4px -4px 8px #272727;
+        border-radius: 8px;
+        transition: all 0.3s ease;
+      }
+      .neumorph-button:hover {
+        box-shadow: 2px 2px 4px #0d0d0d, -2px -2px 4px #272727;
+      }
+      .neumorph-button:active {
+        box-shadow: inset 2px 2px 4px #0d0d0d, inset -2px -2px 4px #272727;
+      }
+      .input-field {
+        background: #1a1a1a;
+        box-shadow: inset 4px 4px 8px #0d0d0d, inset -4px -4px 8px #272727;
+        border-radius: 8px;
+        color: #e2e8f0;
+        transition: all 0.3s ease;
+      }
+      .input-field:focus {
+        box-shadow: inset 2px 2px 4px #0d0d0d, inset -2px -2px 4px #272727;
+        outline: none;
+      }
+      .removeteam {
+        background-color: #e94560;
+        height: 2.2rem;
+        border-radius: 8px;
+        transition: background 0.2s;
+      }
+      .removeteam:hover {
+        background-color: #db2e4b;
+      }
+      .addteam, .backbtn {
+        background: #1a1a1a;
+        color: #0ec927;
+        box-shadow: 4px 4px 8px #0d0d0d, -4px -4px 8px #272727;
+        border-radius: 8px;
+        transition: all 0.3s ease;
+      }
+      .addteam:hover, .backbtn:hover {
+        color: #167C0D;
+      }
+    </style>
+    <script>
+      async function removeTeam(teamID) {
+        const formData = new FormData();
+        formData.append("teamID", teamID);
+        const response = await fetch("/removeTeam", {
+          method: "POST",
+          body: formData,
+        });
+        if (response.ok) {
+          location.reload();
+        } else {
+          console.error("Failed to remove team");
+        }
+      }
+    </script>
+  </head>
+  <body class="min-h-screen flex items-center justify-center py-12 px-4">
+    <div class="neumorph p-8 w-full max-w-2xl">
+      <div class="block font-bold mb-6 text-3xl text-center text-gray-300">
+        Team Details Section
+      </div>
+      <div class="block text-xl font-bold py-3">
+        <h1 class="gap-px py-0 text-gray-300">Teams Registered :</h1>
+        <ol class="pl-3 list-decimal">
+          {% for team in teams %}
+          <li class="gap-5 flex items-center justify-between py-1">
+            <span class="py-1 w-3/12 text-base  rounded focus:outline-none px-2 text-gray-300">
+              <span>{{ team.teamName }}</span> <br>
+              <span class="text-base text-green-400 ml-5px">ID: {{ team.participant_id }}</span>
+            </span>
+            <button
+              class="removeteam text-base font-bold py-0 px-2 focus:outline-none focus:shadow-outline"
+              type="button"
+              onclick="removeTeam('{{ team._id }}')"
+            >
+              Remove
+            </button>
+          </li>
+          {% endfor %}
+        </ol>
+      </div>
+      <form
+        action="{{ url_for('add_team', competition_id = ID) }}"
+        method="POST"
+        class="space-y-6 mt-8"
+        style="width:100%"
+      >
+        <div class="flex space-x-4">
+          <div class="w-1/2">
+            <label class="block text-sm font-bold mb-2 text-gray-300" for="teamname">
+              Team Name
+            </label>
+            <input
+              class="input-field w-full px-4 py-2"
+              id="teamname"
+              name="teamName"
+              type="text"
+              placeholder="Team Name"
+              required
+            />
+          </div>
+          <div class="w-1/2">
+            <label class="block text-sm font-bold mb-2 text-gray-300" for="members">
+              Team Members
+            </label>
+            <input
+              class="input-field w-full px-4 py-2"
+              id="members"
+              name="teamMembers"
+              type="text"
+              placeholder="Team Members"
+              required
+            />
+          </div>
+        </div>
+        <div class="flex items-center justify-between mt-6">
+          <button
+            class="addteam font-bold py-2 px-4 focus:outline-none focus:shadow-outline neumorph-button"
+            type="submit"
+          >
+            Add Team
+          </button>
+          <a
+            class="backbtn font-bold py-2 px-4 focus:outline-none focus:shadow-outline neumorph-button"
+            href="/initialBuying/{{ ID }}"
+          >
+            Begin the Session
+          </a>
+        </div>
+      </form>
+    </div>
+  </body>
+</html>
